@@ -1,0 +1,44 @@
+
+name: Start video production
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_topic:
+        description: "What should the video be about?"
+        required: true
+        type: string
+      video_format:
+        description: "Choose a format"
+        required: true
+        type: choice
+        options:
+          - long-form
+          - youtube-short
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Prepare production brief
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create production brief
+        env:
+          VIDEO_TOPIC: ${{ inputs.video_topic }}
+          VIDEO_FORMAT: ${{ inputs.video_format }}
+        run: |
+          {
+            echo "## Production request"
+            echo
+            echo "- Topic: ${VIDEO_TOPIC}"
+            echo "- Format: ${VIDEO_FORMAT}"
+            echo
+            echo "## Approval policy"
+            echo "- This workflow does not render or upload a video."
+            echo "- No YouTube publishing or scheduling is enabled."
+            echo "- A human must review and explicitly approve every future upload."
+            echo "- Future uploads must default to PRIVATE."
+          } >> "$GITHUB_STEP_SUMMARY"
+          
