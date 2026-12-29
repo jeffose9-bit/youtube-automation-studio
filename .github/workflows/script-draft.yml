@@ -1,0 +1,40 @@
+
+name: Generate YouTube Script Draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Enter your Amazing Facts or Mystery topic"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate script
+        run: |
+          python scripts/generate_script.py --topic "$TOPIC"
+        env:
+          TOPIC: ${{ inputs.topic }}
+
+      - name: Upload script draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-script-draft
+          path: output/scripts/*.json
+          retention-days: 7
+          
