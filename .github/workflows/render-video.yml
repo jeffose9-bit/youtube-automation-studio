@@ -1,0 +1,58 @@
+name: Render YouTube Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      visual_file:
+        description: "Path to image or video in the repository"
+        required: true
+        default: "assets/visual.mp4"
+      voiceover_file:
+        description: "Path to voiceover audio in the repository"
+        required: true
+        default: "assets/voiceover.mp3"
+      subtitle_file:
+        description: "Optional SRT subtitle path (leave blank if none)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Render vertical video
+        run: |
+          ARGS=(
+            --visual "${{ inputs.visual_file }}"
+            --voiceover "${{ inputs.voiceover_file }}"
+            --output "output/short.mp4"
+          )
+
+          if [ -n "${{ inputs.subtitle_file }}" ]; then
+            ARGS+=(--subtitles "${{ inputs.subtitle_file }}")
+          fi
+
+          python scripts/video_renderer.py "${ARGS[@]}"
+
+      - name: Save finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-youtube-short
+          path: output/short.mp4
+          retention-days: 7
