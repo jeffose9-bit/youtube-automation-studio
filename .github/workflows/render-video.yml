@@ -2,19 +2,6 @@ name: Render YouTube Short
 
 on:
   workflow_dispatch:
-    inputs:
-      visual_file:
-        description: "Path to image or video in the repository"
-        required: true
-        default: "assets/visual.mp4"
-      voiceover_file:
-        description: "Path to voiceover audio in the repository"
-        required: true
-        default: "assets/voiceover.mp3"
-      subtitle_file:
-        description: "Optional SRT subtitle path (leave blank if none)"
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -22,37 +9,43 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
+
     steps:
       - name: Get project files
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg
+      - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg python3-pil
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Render vertical video
+      - name: Create test background
         run: |
-          ARGS=(
-            --visual "${{ inputs.visual_file }}"
-            --voiceover "${{ inputs.voiceover_file }}"
-            --output "output/short.mp4"
-          )
+          mkdir -p assets output
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          image = Image.new("RGB", (1080, 1920), "#101b35")
+          draw = ImageDraw.Draw(image)
+          draw.text((250, 850), "AMAZING FACTS", fill="#ff8a00")
+          draw.text((250, 930), "AND MYSTERIES", fill="#ffffff")
+          image.save("assets/test-background.png")
+          PY
 
-          if [ -n "${{ inputs.subtitle_file }}" ]; then
-            ARGS+=(--subtitles "${{ inputs.subtitle_file }}")
-          fi
+      - name: Create test audio
+        run: |
+          ffmpeg -f lavfi -i "sine=frequency=440:duration=8" \
+            -c:a libmp3lame assets/test-audio.mp3 -y
 
-          python scripts/video_renderer.py "${ARGS[@]}"
+      - name: Render test video
+        run: |
+          python scripts/video_renderer.py \
+            --visual assets/test-background.png \
+            --voiceover assets/test-audio.mp3 \
+            --output output/test-short.mp4
 
-      - name: Save finished video
+      - name: Save rendered video
         uses: actions/upload-artifact@v4
         with:
-          name: rendered-youtube-short
-          path: output/short.mp4
+          name: test-rendered-short
+          path: output/test-short.mp4
           retention-days: 7
