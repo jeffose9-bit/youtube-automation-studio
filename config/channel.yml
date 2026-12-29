@@ -1,0 +1,45 @@
+
+channel:
+  name: "Amazing Facts and Mysteries"
+  primary_format: "youtube-short"
+  language: "English"
+  target_duration_seconds:
+    min: 35
+    max: 55
+
+content:
+  niche: "Amazing facts, history, science, nature, and carefully researched mysteries"
+  audience: "General audience"
+  tone: "Curious, clear, engaging, and responsible"
+  structure:
+    - "Hook: earn attention in the first 1-2 seconds"
+    - "Introduce one surprising question"
+    - "Explain the answer clearly"
+    - "End with a memorable takeaway or genuine question"
+  avoid:
+    - "Fabricated facts, statistics, quotes, or sources"
+    - "Presenting legends as established facts"
+    - "Misleading clickbait"
+    - "Copyrighted material without permission"
+
+research:
+  require_sources: true
+  minimum_independent_sources: 2
+  prefer_primary_or_reputable_sources: true
+  include_source_notes_in_review_packet: true
+
+production:
+  captions: true
+  vertical_aspect_ratio: "9:16"
+  target_resolution: "1080x1920"
+  thumbnail: true
+  voiceover: "Free provider where available; otherwise user-supplied recording"
+  music: "Original, public-domain, or properly licensed audio only"
+
+publishing:
+  enabled: false
+  approval_required: true
+  default_visibility: "private"
+  automatic_scheduling: false
+  automatic_publishing: false
+  
